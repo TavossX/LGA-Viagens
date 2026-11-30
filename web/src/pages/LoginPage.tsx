@@ -18,6 +18,7 @@ import {
   InputGroup,
   InputLeftElement,
   InputRightElement,
+  Link,
   Stack,
   Text,
   VStack,
@@ -32,7 +33,7 @@ import {
   PackageCheck,
   QrCode,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
@@ -55,6 +56,56 @@ const features = [
     description: 'Acompanhe o status de cada reserva e os repasses a fornecedores.',
   },
 ];
+
+const legalLinks = [
+  { label: 'Política de Privacidade', href: '/legal/politica-de-privacidade.html' },
+  { label: 'Termos de Uso', href: '/legal/termos-de-uso.html' },
+  { label: 'Cookies', href: '/legal/politica-de-cookies.html' },
+  { label: 'Cancelamento e Reembolso', href: '/legal/reembolso.html' },
+  { label: 'Acessibilidade', href: '/legal/acessibilidade.html' },
+];
+
+function LegalLinks({
+  color,
+  justify = 'flex-start',
+}: {
+  color: string;
+  justify?: 'flex-start' | 'center';
+}) {
+  return (
+    <Flex
+      as="nav"
+      aria-label="Informações legais"
+      wrap="wrap"
+      align="center"
+      justify={justify}
+      columnGap={1}
+      rowGap={1}
+      fontSize="xs"
+      color={color}
+    >
+      {legalLinks.map((link, index) => (
+        <Fragment key={link.href}>
+          {index > 0 && (
+            <Text as="span" aria-hidden="true" opacity={0.5}>
+              •
+            </Text>
+          )}
+          <Link
+            href={link.href}
+            isExternal
+            color="inherit"
+            textDecoration="none"
+            whiteSpace="nowrap"
+            _hover={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}
+          >
+            {link.label}
+          </Link>
+        </Fragment>
+      ))}
+    </Flex>
+  );
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -157,76 +208,12 @@ export default function LoginPage() {
           </VStack>
         </Stack>
 
-        <VStack align="center" spacing={1} mt={8} color="whiteAlpha.800" fontSize="xs">
-          <a
-            href="/legal/politica-de-privacidade.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'whiteAlpha.900',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
-          >
-            Política de Privacidade
-          </a>
-          <Text color="whiteAlpha.600">·</Text>
-          <a
-            href="/legal/termos-de-uso.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'whiteAlpha.900',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
-          >
-            Termos de Uso
-          </a>
-          <Text color="whiteAlpha.600">·</Text>
-          <a
-            href="/legal/politica-de-cookies.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'whiteAlpha.900',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
-          >
-            Cookies
-          </a>
-          <Text color="whiteAlpha.600">·</Text>
-          <a
-            href="/legal/reembolso.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'whiteAlpha.900',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
-          >
-            Cancelamento e Reembolso
-          </a>
-          <Text color="whiteAlpha.600">·</Text>
-          <a
-            href="/legal/acessibilidade.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              color: 'whiteAlpha.900',
-              textDecoration: 'underline',
-              textUnderlineOffset: '2px',
-            }}
-          >
-            Acessibilidade
-          </a>
-        </VStack>
-
-        <Text position="relative" zIndex={1} fontSize="sm" color="whiteAlpha.700">
-          LGA Viagens © {currentYear}
-        </Text>
+        <Box position="relative" zIndex={1} mt={8}>
+          <Text fontSize="sm" color="whiteAlpha.700" mb={2}>
+            LGA Viagens © {currentYear}
+          </Text>
+          <LegalLinks color="whiteAlpha.600" />
+        </Box>
       </Flex>
 
       <Flex
@@ -264,73 +251,6 @@ export default function LoginPage() {
                   Use suas credenciais de staff para continuar.
                 </Text>
               </Stack>
-
-              <VStack align="center" spacing={1} mb={5} color="neutral.600" fontSize="xs">
-                <a
-                  href="/legal/politica-de-privacidade.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'inherit',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                  }}
-                >
-                  Política de Privacidade
-                </a>
-                <Text color="neutral.300">·</Text>
-                <a
-                  href="/legal/termos-de-uso.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'inherit',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                  }}
-                >
-                  Termos de Uso
-                </a>
-                <Text color="neutral.300">·</Text>
-                <a
-                  href="/legal/politica-de-cookies.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'inherit',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                  }}
-                >
-                  Cookies
-                </a>
-                <Text color="neutral.300">·</Text>
-                <a
-                  href="/legal/reembolso.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'inherit',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                  }}
-                >
-                  Cancelamento e Reembolso
-                </a>
-                <Text color="neutral.300">·</Text>
-                <a
-                  href="/legal/acessibilidade.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'inherit',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: '2px',
-                  }}
-                >
-                  Acessibilidade
-                </a>
-              </VStack>
 
               {error && (
                 <Alert status="error" borderRadius="lg" mb={5}>
@@ -422,6 +342,13 @@ export default function LoginPage() {
                 </Box>
               )}
             </Box>
+          </Box>
+
+          <Box display={{ base: 'block', lg: 'none' }} mt={8} textAlign="center">
+            <Text fontSize="xs" color="neutral.500" mb={2}>
+              LGA Viagens © {currentYear}
+            </Text>
+            <LegalLinks color="neutral.500" justify="center" />
           </Box>
         </Box>
       </Flex>
