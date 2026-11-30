@@ -494,6 +494,101 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.ToTable("financial_transactions", (string)null);
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("DataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data_json");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("error_message");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<Guid?>("ReservationItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_item_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_notifications_created_at");
+
+                    b.HasIndex("ReservationId")
+                        .HasDatabaseName("ix_notifications_reservation_id");
+
+                    b.HasIndex("ReservationItemId")
+                        .HasDatabaseName("ix_notifications_reservation_item_id");
+
+                    b.HasIndex("CustomerId", "Status")
+                        .HasDatabaseName("ix_notifications_customer_id_status");
+
+                    b.ToTable("notifications", (string)null);
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.PackageItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -539,10 +634,20 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasDefaultValue(true)
                         .HasColumnName("is_included");
 
+                    b.Property<bool>("IsVisibleToClient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_visible_to_client");
+
                     b.Property<string>("Location")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("location");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
 
                     b.Property<decimal?>("Price")
                         .HasPrecision(18, 2)
@@ -586,6 +691,16 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<string>("VoucherFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("voucher_file_name");
+
+                    b.Property<string>("VoucherStorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("voucher_storage_key");
 
                     b.HasKey("Id")
                         .HasName("pk_package_items");
@@ -913,6 +1028,11 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ConfirmationCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("confirmation_code");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -942,10 +1062,20 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsVisibleToClient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_visible_to_client");
+
                     b.Property<string>("Location")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("location");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
 
                     b.Property<Guid?>("PackageItemId")
                         .HasColumnType("uuid")
@@ -1003,6 +1133,16 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<string>("VoucherFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("voucher_file_name");
+
+                    b.Property<string>("VoucherStorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("voucher_storage_key");
 
                     b.HasKey("Id")
                         .HasName("pk_reservation_items");
@@ -1113,6 +1253,103 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasDatabaseName("ix_suppliers_trade_name");
 
                     b.ToTable("suppliers", (string)null);
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.TourTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<decimal?>("DefaultPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("default_price");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Difficulty")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<string>("Duration")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("duration");
+
+                    b.Property<string>("ImagesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("images_json");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("MeetingPoint")
+                        .HasColumnType("text")
+                        .HasColumnName("meeting_point");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("WhatToBring")
+                        .HasColumnType("text")
+                        .HasColumnName("what_to_bring");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tour_templates");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("ix_tour_templates_is_active");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_tour_templates_sort_order");
+
+                    b.ToTable("tour_templates", (string)null);
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.TravelPackage", b =>
@@ -1323,6 +1560,94 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasDatabaseName("ix_travelers_reservation_id_is_primary");
 
                     b.ToTable("travelers", (string)null);
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.UsefulContact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
+
+                    b.Property<bool>("IsVisibleToClient")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_visible_to_client");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
+
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("role");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("WhatsApp")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("whats_app");
+
+                    b.HasKey("Id")
+                        .HasName("pk_useful_contacts");
+
+                    b.HasIndex("Type")
+                        .HasDatabaseName("ix_useful_contacts_type");
+
+                    b.HasIndex("ReservationId", "SortOrder")
+                        .HasDatabaseName("ix_useful_contacts_reservation_id_sort_order");
+
+                    b.ToTable("useful_contacts", (string)null);
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.User", b =>
@@ -1572,6 +1897,34 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Navigation("Supplier");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_customers_customer_id");
+
+                    b.HasOne("TravelAgency.Domain.Entities.Reservation", "Reservation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_notifications_reservations_reservation_id");
+
+                    b.HasOne("TravelAgency.Domain.Entities.ReservationItem", "ReservationItem")
+                        .WithMany()
+                        .HasForeignKey("ReservationItemId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_notifications_reservation_items_reservation_item_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("ReservationItem");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.PackageItem", b =>
                 {
                     b.HasOne("TravelAgency.Domain.Entities.Supplier", "Supplier")
@@ -1693,6 +2046,18 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Navigation("Reservation");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.UsefulContact", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Reservation", "Reservation")
+                        .WithMany("UsefulContacts")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_useful_contacts_reservations_reservation_id");
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.Voucher", b =>
                 {
                     b.HasOne("TravelAgency.Domain.Entities.Reservation", "Reservation")
@@ -1748,6 +2113,8 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Navigation("Payments");
 
                     b.Navigation("Travelers");
+
+                    b.Navigation("UsefulContacts");
 
                     b.Navigation("Vouchers");
                 });

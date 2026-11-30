@@ -23,7 +23,7 @@ public sealed class UsefulContactConfiguration : BaseEntityConfiguration<UsefulC
         builder.HasIndex(x => x.Type);
 
         builder.HasOne(x => x.Reservation)
-            .WithMany()
+            .WithMany(x => x.UsefulContacts)
             .HasForeignKey(x => x.ReservationId)
             .OnDelete(DeleteBehavior.Cascade);
     }
