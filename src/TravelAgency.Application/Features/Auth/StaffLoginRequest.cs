@@ -1,0 +1,7 @@
+namespace TravelAgency.Application.Features.Auth;
+
+public sealed class StaffLoginRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}

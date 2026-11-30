@@ -1,0 +1,50 @@
+name: lga_viagens
+description: Aplicativo do passageiro da LGA Viagens.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.0
+  cupertino_ui: ^1.1.6
+
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.3
+  qr_flutter: ^4.1.0
+  intl: any
+  screen_brightness: ^2.1.11
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/lga-logo-horizontal-blue.png
+    - assets/branding/lga-logo-horizontal-white.png
+    - assets/branding/lga-logo-vertical-blue.png
+    - assets/branding/lga-logo-vertical-white.png
+    - assets/branding/lga-mark-blue.png
+    - assets/branding/lga-mark-white.png
+  fonts:
+    - family: Funnel Sans
+      fonts:
+        - asset: assets/fonts/FunnelSans-Regular.otf
+          weight: 400
+        - asset: assets/fonts/FunnelSans-Medium.otf
+          weight: 500
+        - asset: assets/fonts/FunnelSans-Bold.otf
+          weight: 700
+        - asset: assets/fonts/FunnelSans-ExtraBold.otf
+          weight: 800

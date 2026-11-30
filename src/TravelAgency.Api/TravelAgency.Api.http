@@ -1,0 +1,31 @@
+@TravelAgency.Api_HostAddress = http://localhost:5062
+@StaffToken = substitua-pelo-token-de-staff
+
+### Login de Staff
+POST {{TravelAgency.Api_HostAddress}}/api/v1/auth/staff/login
+Content-Type: application/json
+
+{
+  "email": "admin@lga-viagens.local",
+  "password": "SuaSenhaForte123!"
+}
+
+### Login de Cliente
+POST {{TravelAgency.Api_HostAddress}}/api/v1/auth/customer/login
+Content-Type: application/json
+
+{
+  "email": "cliente@exemplo.com",
+  "password": "SuaSenhaForte123!"
+}
+
+### Listagem pública de pacotes
+GET {{TravelAgency.Api_HostAddress}}/api/v1/travel-packages?page=1&pageSize=20
+Accept: application/json
+
+### Listagem privada de pacotes
+GET {{TravelAgency.Api_HostAddress}}/api/v1/travel-packages/admin?page=1&pageSize=20
+Authorization: Bearer {{StaffToken}}
+Accept: application/json
+
+###

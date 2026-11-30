@@ -1,0 +1,78 @@
+# ===== .NET / build =====
+bin/
+obj/
+.vs/
+.vscode/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ===== Node / front-end =====
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+**/dist-ssr/
+.vite/
+**/.vite/
+
+# ===== Flutter / Dart =====
+.dart_tool/
+**/.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+*.iml
+.idea/
+**/.idea/
+android/.gradle/
+**/android/.gradle/
+android/local.properties
+**/android/local.properties
+ios/Pods/
+**/ios/Pods/
+ios/Flutter/ephemeral/
+**/ios/Flutter/ephemeral/
+ios/.symlinks/
+**/ios/.symlinks/
+
+# ===== Secrets e configuração local =====
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/appsettings.*.local.json
+**/appsettings.*.Development.local.json
+secrets.json
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.jks
+*.keystore
+key.properties
+
+# ===== Uploads e dados locais =====
+src/TravelAgency.Api/wwwroot/uploads/
+
+# ===== Ferramentas / artefatos temporários =====
+# Cache e perfis do Chrome gerados pelo skill de design (contêm dados pessoais)
+.taste-skill/
+**/.taste-skill/
+# Configuração local de agentes de IA
+.agents/
+
+# ===== Logs / SO =====
+*.log
+.DS_Store
+Thumbs.db
