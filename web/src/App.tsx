@@ -1,29 +1,37 @@
-import { Route, Routes } from 'react-router-dom';
-import AdminLayout from './components/AdminLayout';
-import ProtectedRoute from './components/ProtectedRoute';
-import CustomersPage from './pages/CustomersPage';
-import DashboardPage from './pages/DashboardPage';
-import LoginPage from './pages/LoginPage';
-import NotFoundPage from './pages/NotFoundPage';
-import PackageFormPage from './pages/PackageFormPage';
-import PackagesPage from './pages/PackagesPage';
-import TourTemplatesPage from './pages/TourTemplatesPage';
+import { Center, Spinner } from '@chakra-ui/react';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+
+const PublicArea = lazy(() => import('./areas/public/PublicArea'));
+const AdminArea = lazy(() => import('./areas/admin/AdminArea'));
+
+function LegacyLoginRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/admin/login${location.search}`} replace />;
+}
+
+function LegacyAdminRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/admin${location.pathname}${location.search}`} replace />;
+}
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AdminLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="customers" element={<CustomersPage />} />
-          <Route path="packages" element={<PackagesPage />} />
-          <Route path="packages/new" element={<PackageFormPage />} />
-          <Route path="packages/:id/edit" element={<PackageFormPage />} />
-          <Route path="tour-templates" element={<TourTemplatesPage />} />
-        </Route>
-      </Route>
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <Suspense
+      fallback={
+        <Center minH="60vh">
+          <Spinner size="lg" color="brand.500" thickness="3px" />
+        </Center>
+      }
+    >
+      <Routes>
+        <Route path="/admin/*" element={<AdminArea />} />
+        <Route path="/login" element={<LegacyLoginRedirect />} />
+        <Route path="/packages/*" element={<LegacyAdminRedirect />} />
+        <Route path="/customers/*" element={<LegacyAdminRedirect />} />
+        <Route path="/tour-templates/*" element={<LegacyAdminRedirect />} />
+        <Route path="/*" element={<PublicArea />} />
+      </Routes>
+    </Suspense>
   );
 }

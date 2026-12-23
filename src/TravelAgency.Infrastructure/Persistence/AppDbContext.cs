@@ -25,6 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<TourTemplate> TourTemplates => Set<TourTemplate>();
     public DbSet<UsefulContact> UsefulContacts => Set<UsefulContact>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ClientTravelAccess> ClientTravelAccesses => Set<ClientTravelAccess>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

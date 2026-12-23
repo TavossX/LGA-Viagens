@@ -36,6 +36,7 @@ import {
   Edit,
   Eye,
   FilterX,
+  KeyRound,
   MoreVertical,
   Plus,
   Search,
@@ -242,7 +243,7 @@ export default function PackagesPage() {
           <Button
             colorScheme="brand"
             leftIcon={<Plus size={16} />}
-            onClick={() => navigate('/packages/new')}
+            onClick={() => navigate('/admin/packages/new')}
           >
             Novo Pacote
           </Button>
@@ -391,7 +392,15 @@ export default function PackagesPage() {
                           size="xs"
                           variant="ghost"
                           colorScheme="gray"
-                          onClick={() => navigate(`/packages/${travelPackage.id}/edit`)}
+                          onClick={() => navigate(`/admin/packages/${travelPackage.id}/edit`)}
+                        />
+                        <IconButton
+                          aria-label="Acesso do cliente"
+                          icon={<KeyRound size={16} />}
+                          size="xs"
+                          variant="ghost"
+                          colorScheme="green"
+                          onClick={() => navigate(`/admin/packages/${travelPackage.id}/access`)}
                         />
                         <Menu placement="bottom-end">
                           <MenuButton

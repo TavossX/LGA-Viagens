@@ -6,12 +6,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/lga_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/labels.dart';
+import '../../core/utils/offline_expiry.dart';
 import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/status_badge.dart';
+import '../../data/local/app_database.dart';
+import '../../data/local/offline_file_manager.dart';
 import '../../data/models/customer_reservation.dart';
 import '../../data/models/customer_voucher.dart';
 import '../../data/remote/api_client.dart';
+import '../../data/repositories/package_repository.dart';
 import '../../data/repositories/reservation_repository.dart';
+import '../../data/repositories/sync_service.dart';
+import '../offline/package_offline_screen.dart';
 import '../vouchers/voucher_screen.dart';
 
 class TripDetailsScreen extends StatefulWidget {
@@ -19,10 +25,16 @@ class TripDetailsScreen extends StatefulWidget {
     super.key,
     required this.reservation,
     required this.repository,
+    required this.packageRepository,
+    required this.syncService,
+    required this.fileManager,
   });
 
   final CustomerReservation reservation;
   final ReservationRepository repository;
+  final PackageRepository packageRepository;
+  final SyncService syncService;
+  final OfflineFileManager fileManager;
 
   @override
   State<TripDetailsScreen> createState() => _TripDetailsScreenState();
@@ -34,10 +46,95 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   bool _offline = false;
   String? _error;
 
+  DownloadedTripRow? _download;
+  bool _syncing = false;
+
   @override
   void initState() {
     super.initState();
     unawaited(_load());
+    unawaited(_refreshDownloadState());
+  }
+
+  Future<void> _refreshDownloadState() async {
+    final row = await widget.packageRepository.findLocal(
+      widget.reservation.travelPackageId,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _download = row;
+    });
+  }
+
+  Future<void> _syncTrip() async {
+    if (_syncing) {
+      return;
+    }
+
+    setState(() {
+      _syncing = true;
+    });
+
+    try {
+      final result = await widget.syncService.syncPackage(
+        widget.reservation.travelPackageId,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_syncMessage(result.outcome))),
+      );
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) {
+        await _refreshDownloadState();
+
+        if (mounted) {
+          setState(() {
+            _syncing = false;
+          });
+        }
+      }
+    }
+  }
+
+  String _syncMessage(SyncOutcome outcome) {
+    return switch (outcome) {
+      SyncOutcome.upToDate => 'Conteúdo offline já está atualizado.',
+      SyncOutcome.downloaded => 'Viagem baixada para uso offline.',
+      SyncOutcome.updated => 'Conteúdo offline atualizado.',
+      SyncOutcome.offline => 'Sem conexão. Usando o conteúdo já baixado.',
+      SyncOutcome.unavailable =>
+        'Sem conexão e nenhum conteúdo baixado desta viagem.',
+      SyncOutcome.accessDenied =>
+        'Seu acesso a esta viagem foi revogado ou expirou.',
+    };
+  }
+
+  Future<void> _openOfflineContent() {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => PackageOfflineScreen(
+          packageRepository: widget.packageRepository,
+          fileManager: widget.fileManager,
+          travelPackageId: widget.reservation.travelPackageId,
+          title: widget.reservation.packageTitle,
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -178,6 +275,16 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           child: _TripHero(details: details),
         ),
         const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: _OfflineAccessCard(
+            download: _download,
+            syncing: _syncing,
+            onDownload: _syncTrip,
+            onOpen: _openOfflineContent,
+          ),
+        ),
+        const SizedBox(height: 16),
         Container(
           color: Colors.white,
           child: const TabBar(
@@ -211,6 +318,128 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _OfflineAccessCard extends StatelessWidget {
+  const _OfflineAccessCard({
+    required this.download,
+    required this.syncing,
+    required this.onDownload,
+    required this.onOpen,
+  });
+
+  final DownloadedTripRow? download;
+  final bool syncing;
+  final Future<void> Function() onDownload;
+  final Future<void> Function() onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final downloaded = download != null;
+    final expiresAt = download?.expiresAt;
+    final expired = downloaded && OfflineExpiry.isExpired(expiresAt);
+    final expiringSoon =
+        downloaded && !expired && OfflineExpiry.isExpiringSoon(expiresAt);
+    final daysLeft = OfflineExpiry.daysLeft(expiresAt);
+
+    final title = !downloaded
+        ? 'Uso offline'
+        : expired
+            ? 'Conteúdo offline expirado'
+            : 'Disponível offline';
+
+    final subtitle = !downloaded
+        ? 'Baixe o roteiro e os vouchers para consultar sem internet.'
+        : expired
+            ? 'Atualize para voltar a acessar sem internet.'
+            : 'Baixado em ${Formatters.shortDate(download!.lastSyncedAt)}'
+                '${expiringSoon ? ' · expira em $daysLeft dia(s)' : ''}';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: LgaColors.brand50,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                expired
+                    ? Icons.lock_clock_rounded
+                    : downloaded
+                        ? Icons.cloud_done_rounded
+                        : Icons.cloud_download_rounded,
+                color: LgaColors.brand600,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontFamily: 'Funnel Sans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: LgaColors.neutral900,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontFamily: 'Funnel Sans',
+                      fontSize: 12,
+                      height: 1.4,
+                      color: LgaColors.neutral600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (syncing)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            else if (expired)
+              FilledButton(
+                onPressed: onDownload,
+                child: const Text('Atualizar'),
+              )
+            else if (downloaded)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: onDownload,
+                    tooltip: 'Atualizar conteúdo offline',
+                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                  ),
+                  FilledButton.tonal(
+                    onPressed: onOpen,
+                    child: const Text('Abrir'),
+                  ),
+                ],
+              )
+            else
+              FilledButton(
+                onPressed: onDownload,
+                child: const Text('Baixar'),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

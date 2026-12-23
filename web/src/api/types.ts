@@ -161,6 +161,26 @@ export interface DuplicateTravelPackageRequest {
   newEndDate: string;
 }
 
+export type ClientAccessStatus = 'Active' | 'Revoked' | 'Expired';
+
+export interface ClientTravelAccessDto {
+  id: string;
+  customerId: string;
+  customerName: string;
+  customerEmail: string | null;
+  travelPackageId: string;
+  packageTitle: string;
+  status: ClientAccessStatus;
+  grantedAt: string;
+  expiresAt: string | null;
+  isAccessible: boolean;
+}
+
+export interface GrantClientAccessRequest {
+  customerId: string;
+  expiresAt?: string;
+}
+
 export type ReservationStatus = 'Preparing' | 'Confirmed' | 'InProgress' | 'Completed' | 'Cancelled';
 
 export interface CustomerCreateDto {

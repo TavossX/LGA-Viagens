@@ -22,6 +22,7 @@ public sealed class TravelPackageConfiguration : BaseEntityConfiguration<TravelP
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.CoverImageUrl).HasColumnType("text");
         builder.Property(x => x.MetadataJson).HasColumnType("jsonb");
+        builder.Property(x => x.ClientAccessExpiresAt).IsRequired(false);
 
         builder.HasIndex(x => x.Code)
             .IsUnique()

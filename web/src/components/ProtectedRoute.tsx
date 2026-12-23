@@ -19,7 +19,7 @@ export default function ProtectedRoute() {
   const redirect = `${location.pathname}${location.search}`;
 
   if (!token || status === 'unauthenticated') {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />;
+    return <Navigate to={`/admin/login?redirect=${encodeURIComponent(redirect)}`} replace />;
   }
 
   if (status === 'idle' || status === 'loading' || !user) {

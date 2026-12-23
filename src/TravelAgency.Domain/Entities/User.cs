@@ -19,6 +19,9 @@ public sealed class User : BaseEntity
     public IReadOnlyCollection<Reservation> CreatedReservations => _createdReservations;
     public IReadOnlyCollection<RefreshToken> RefreshTokens => _refreshTokens;
     public IReadOnlyCollection<AuditLog> AuditLogs => _auditLogs;
+    public IReadOnlyCollection<ClientTravelAccess> GrantedClientTravelAccesses => _grantedClientTravelAccesses;
+
+    private readonly List<ClientTravelAccess> _grantedClientTravelAccesses = [];
 
     private User()
     {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/legal_links.dart';
+import '../../core/connectivity/connectivity_monitor.dart';
 import '../../core/theme/lga_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/labels.dart';
@@ -11,15 +12,29 @@ import '../../core/widgets/offline_banner.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../data/models/customer_reservation.dart';
 import '../../data/remote/api_client.dart';
+import '../../data/local/offline_file_manager.dart';
+import '../../data/repositories/package_repository.dart';
 import '../../data/repositories/reservation_repository.dart';
+import '../../data/repositories/sync_service.dart';
 import '../auth/auth_controller.dart';
+import '../offline/offline_storage_screen.dart';
 import 'trip_details_screen.dart';
 
 class TripsScreen extends StatefulWidget {
-  const TripsScreen({super.key, required this.auth, required this.repository});
+  const TripsScreen({
+    super.key,
+    required this.auth,
+    required this.repository,
+    required this.packageRepository,
+    required this.syncService,
+    required this.fileManager,
+  });
 
   final AuthController auth;
   final ReservationRepository repository;
+  final PackageRepository packageRepository;
+  final SyncService syncService;
+  final OfflineFileManager fileManager;
 
   @override
   State<TripsScreen> createState() => _TripsScreenState();
@@ -31,10 +46,19 @@ class _TripsScreenState extends State<TripsScreen> {
   bool _offline = false;
   String? _error;
 
+  late final ConnectivityMonitor _connectivity;
+
   @override
   void initState() {
     super.initState();
+    _connectivity = ConnectivityMonitor();
     unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _connectivity.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -160,6 +184,20 @@ class _TripsScreenState extends State<TripsScreen> {
         builder: (_) => TripDetailsScreen(
           reservation: reservation,
           repository: widget.repository,
+          packageRepository: widget.packageRepository,
+          syncService: widget.syncService,
+          fileManager: widget.fileManager,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openOfflineStorage() {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => OfflineStorageScreen(
+          packageRepository: widget.packageRepository,
+          fileManager: widget.fileManager,
         ),
       ),
     );
@@ -180,6 +218,9 @@ class _TripsScreenState extends State<TripsScreen> {
             tooltip: 'Mais opções',
             onSelected: (value) async {
               switch (value) {
+                case 'offline':
+                  await _openOfflineStorage();
+                  break;
                 case 'privacy':
                   await _openLegal(LegalLinks.privacyPolicy);
                   break;
@@ -201,6 +242,10 @@ class _TripsScreenState extends State<TripsScreen> {
               }
             },
             itemBuilder: (context) => const <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'offline',
+                child: Text('Conteúdo offline'),
+              ),
               PopupMenuItem<String>(
                 value: 'privacy',
                 child: Text('Política de Privacidade'),
@@ -242,7 +287,16 @@ class _TripsScreenState extends State<TripsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
           children: [
-            if (_offline) const OfflineBanner(),
+            ListenableBuilder(
+              listenable: _connectivity,
+              builder: (context, _) {
+                if (_offline || !_connectivity.isOnline) {
+                  return const OfflineBanner();
+                }
+
+                return const SizedBox.shrink();
+              },
+            ),
             _GreetingHeader(name: widget.auth.user?.displayName ?? 'Viajante'),
             const SizedBox(height: 24),
             if (_loading)

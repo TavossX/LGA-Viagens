@@ -18,6 +18,9 @@ public sealed class DevelopmentDataSeeder(
     {
         var owner = await SeedOwnerAsync(cancellationToken);
 
+        if (string.Equals(configuration["DevelopmentSeed:IncludeDemoData"], "false", StringComparison.OrdinalIgnoreCase))
+            return;
+
         var customerName = configuration["DevelopmentSeed:CustomerName"] ?? "Cliente Demonstração";
         var customerEmail = configuration["DevelopmentSeed:CustomerEmail"] ?? "cliente@lga-viagens.local";
         var customerPassword = configuration["DevelopmentSeed:CustomerPassword"] ?? "Cliente@123456";
@@ -258,6 +261,8 @@ public sealed class DevelopmentDataSeeder(
         }
 
         dbContext.Reservations.Add(reservation);
+        dbContext.ClientTravelAccesses.Add(
+            ClientTravelAccess.Create(customer.Id, travelPackage.Id, owner.Id, reservation.Id));
 
         await dbContext.SaveChangesAsync(cancellationToken);
 

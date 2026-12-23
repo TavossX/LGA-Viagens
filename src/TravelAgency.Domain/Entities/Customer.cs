@@ -20,6 +20,9 @@ public sealed class Customer : BaseEntity
     public CustomerAccount? Account { get; private set; }
     public IReadOnlyCollection<Address> Addresses => _addresses;
     public IReadOnlyCollection<Reservation> Reservations => _reservations;
+    public IReadOnlyCollection<ClientTravelAccess> ClientTravelAccesses => _clientTravelAccesses;
+
+    private readonly List<ClientTravelAccess> _clientTravelAccesses = [];
 
     private Customer()
     {

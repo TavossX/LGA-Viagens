@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using TravelAgency.Api.Extensions;
 using TravelAgency.Application.Common.Models;
 using TravelAgency.Application.Features.TravelPackages;
@@ -15,28 +16,104 @@ public sealed class TravelPackagesController(
 {
     [HttpGet]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(PagedResult<TravelPackageSummaryDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<PagedResult<TravelPackageSummaryDto>>> GetPublished(
+    [ProducesResponseType(typeof(PagedResult<PublicTravelPackageSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResult<PublicTravelPackageSummaryDto>>> GetPublished(
         [FromQuery] TravelPackageQuery query,
         CancellationToken cancellationToken)
     {
-        var result = await travelPackageService.GetPublishedAsync(query, cancellationToken);
+        var result = await travelPackageService.GetPublishedPublicAsync(query, cancellationToken);
         return Ok(result);
     }
 
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(TravelPackageDetailsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PublicTravelPackageDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<TravelPackageDetailsDto>> GetPublishedById(
+    public async Task<ActionResult<PublicTravelPackageDetailsDto>> GetPublishedById(
         Guid id,
         CancellationToken cancellationToken)
     {
-        var package = await travelPackageService.GetPublishedByIdAsync(id, cancellationToken);
+        var package = await travelPackageService.GetPublishedPublicByIdAsync(id, cancellationToken);
 
         return package is null
             ? PackageNotFound()
             : Ok(package);
+    }
+
+    [HttpGet("slug/{slug}")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(PublicTravelPackageDetailsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PublicTravelPackageDetailsDto>> GetPublishedBySlug(
+        string slug,
+        CancellationToken cancellationToken)
+    {
+        var package = await travelPackageService.GetPublishedPublicBySlugAsync(slug, cancellationToken);
+
+        return package is null
+            ? PackageNotFound()
+            : Ok(package);
+    }
+
+    [HttpGet("{id:guid}/full")]
+    [Authorize(Policy = AuthenticationExtensions.CustomerPolicy)]
+    [ProducesResponseType(typeof(TravelPackageFullDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TravelPackageFullDto>> GetPublishedFull(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCustomerId(out var customerId))
+            return CustomerNotIdentified();
+
+        var package = await travelPackageService.GetPublishedFullAsync(id, customerId, cancellationToken);
+
+        return package is null
+            ? PackageNotFound()
+            : Ok(package);
+    }
+
+    [HttpGet("{id:guid}/sync-status")]
+    [Authorize(Policy = AuthenticationExtensions.CustomerPolicy)]
+    [ProducesResponseType(typeof(SyncStatusDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<SyncStatusDto>> GetSyncStatus(
+        Guid id,
+        [FromQuery] string? etag,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCustomerId(out var customerId))
+            return CustomerNotIdentified();
+
+        var status = await travelPackageService.GetSyncStatusAsync(id, customerId, etag, cancellationToken);
+
+        return status is null
+            ? PackageNotFound()
+            : Ok(status);
+    }
+
+    [HttpGet("{id:guid}/download-urls")]
+    [Authorize(Policy = AuthenticationExtensions.CustomerPolicy)]
+    [ProducesResponseType(typeof(DownloadUrlsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DownloadUrlsDto>> GetDownloadUrls(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetCustomerId(out var customerId))
+            return CustomerNotIdentified();
+
+        var urls = await travelPackageService.GetDownloadUrlsAsync(id, customerId, cancellationToken);
+
+        return urls is null
+            ? PackageNotFound()
+            : Ok(urls);
     }
 
     [HttpGet("admin")]
@@ -158,5 +235,19 @@ public sealed class TravelPackagesController(
             statusCode: StatusCodes.Status404NotFound,
             title: "Pacote não encontrado.",
             detail: "O pacote solicitado não existe ou não está disponível.");
+    }
+
+    private bool TryGetCustomerId(out Guid customerId)
+    {
+        return Guid.TryParse(User.FindFirstValue("customer_id"), out customerId)
+            && customerId != Guid.Empty;
+    }
+
+    private ObjectResult CustomerNotIdentified()
+    {
+        return Problem(
+            statusCode: StatusCodes.Status401Unauthorized,
+            title: "Cliente não identificado.",
+            detail: "O token informado não contém o identificador do cliente.");
     }
 }

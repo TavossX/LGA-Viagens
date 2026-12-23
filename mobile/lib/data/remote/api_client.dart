@@ -4,7 +4,9 @@ import '../local/token_store.dart';
 import '../models/authenticated_user.dart';
 import '../models/customer_reservation.dart';
 import '../models/customer_voucher.dart';
+import '../models/download_urls.dart';
 import '../models/json_helpers.dart';
+import '../models/package_full.dart';
 
 class ApiException implements Exception {
   const ApiException(
@@ -144,6 +146,37 @@ class ApiClient {
       final response = await _dio.get<Object?>('/api/v1/customer/vouchers/$id');
 
       return CustomerVoucher.fromJson(asJsonMap(response.data));
+    });
+  }
+
+  Future<Map<String, dynamic>> getPackageFullJson(String id) {
+    return _request(() async {
+      final response = await _dio.get<Object?>(
+        '/api/v1/travel-packages/$id/full',
+      );
+
+      return asJsonMap(response.data);
+    });
+  }
+
+  Future<PackageSyncStatus> getPackageSyncStatus(String id, {String? etag}) {
+    return _request(() async {
+      final response = await _dio.get<Object?>(
+        '/api/v1/travel-packages/$id/sync-status',
+        queryParameters: etag == null ? null : <String, dynamic>{'etag': etag},
+      );
+
+      return PackageSyncStatus.fromJson(asJsonMap(response.data));
+    });
+  }
+
+  Future<DownloadUrls> getDownloadUrls(String id) {
+    return _request(() async {
+      final response = await _dio.get<Object?>(
+        '/api/v1/travel-packages/$id/download-urls',
+      );
+
+      return DownloadUrls.fromJson(asJsonMap(response.data));
     });
   }
 

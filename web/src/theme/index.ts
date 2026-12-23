@@ -33,15 +33,30 @@ const neutral = {
   950: '#0A1728',
 };
 
+const sand = {
+  50: '#FAF6EE',
+  100: '#F3EADB',
+  200: '#E7D5B8',
+  300: '#D8BC91',
+  400: '#C39B62',
+  500: '#A87A3F',
+  600: '#8A5F2F',
+  700: '#6C4824',
+  800: '#4F341B',
+  900: '#332112',
+};
+
 const theme = extendTheme({
   config,
   colors: {
     brand,
     neutral,
+    sand,
   },
   fonts: {
     heading: "'Funnel Sans', 'Segoe UI', system-ui, sans-serif",
     body: "'Funnel Sans', 'Segoe UI', system-ui, sans-serif",
+    display: "'Funnel Display', 'Funnel Sans', 'Segoe UI', system-ui, sans-serif",
     mono: "'JetBrains Mono', 'Cascadia Code', Consolas, monospace",
   },
   radii: {

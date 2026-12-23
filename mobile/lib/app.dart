@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme/lga_colors.dart';
 import 'core/theme/lga_theme.dart';
 import 'core/widgets/lga_logo.dart';
+import 'data/local/offline_file_manager.dart';
+import 'data/repositories/package_repository.dart';
 import 'data/repositories/reservation_repository.dart';
+import 'data/repositories/sync_service.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
 import 'features/trips/trips_screen.dart';
@@ -16,10 +19,16 @@ class LgaApp extends StatelessWidget {
     super.key,
     required this.authController,
     required this.reservationRepository,
+    required this.packageRepository,
+    required this.syncService,
+    required this.fileManager,
   });
 
   final AuthController authController;
   final ReservationRepository reservationRepository;
+  final PackageRepository packageRepository;
+  final SyncService syncService;
+  final OfflineFileManager fileManager;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +52,9 @@ class LgaApp extends StatelessWidget {
             AuthStatus.authenticated => TripsScreen(
               auth: authController,
               repository: reservationRepository,
+              packageRepository: packageRepository,
+              syncService: syncService,
+              fileManager: fileManager,
             ),
           };
         },

@@ -1,4 +1,6 @@
+import '../local/app_database.dart';
 import '../local/cache_service.dart';
+import '../local/offline_file_manager.dart';
 import '../local/token_store.dart';
 import '../models/authenticated_user.dart';
 import '../remote/api_client.dart';
@@ -8,11 +10,15 @@ class AuthRepository {
     required this._apiClient,
     required this._tokenStore,
     required this._cacheService,
+    required this._database,
+    required this._fileManager,
   });
 
   final ApiClient _apiClient;
   final TokenStore _tokenStore;
   final CacheService _cacheService;
+  final AppDatabase _database;
+  final OfflineFileManager _fileManager;
 
   Future<AuthenticatedUser?> restoreSession() async {
     final token = await _tokenStore.readAccessToken();
@@ -74,10 +80,14 @@ class AuthRepository {
     await _apiClient.deleteAccount();
     await _tokenStore.clear();
     await _cacheService.clearAll();
+    await _database.clearAll();
+    await _fileManager.clearAll();
   }
 
   Future<void> logout() async {
     await _tokenStore.clear();
     await _cacheService.clearAll();
+    await _database.clearAll();
+    await _fileManager.clearAll();
   }
 }

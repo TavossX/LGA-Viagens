@@ -22,9 +22,13 @@ public sealed class TravelPackage : BaseEntity
     public PackageStatus Status { get; private set; } = PackageStatus.Draft;
     public string? CoverImageUrl { get; private set; }
     public string? MetadataJson { get; private set; }
+    public DateTimeOffset? ClientAccessExpiresAt { get; private set; }
 
     public IReadOnlyCollection<PackageItem> Items => _items;
     public IReadOnlyCollection<Reservation> Reservations => _reservations;
+    public IReadOnlyCollection<ClientTravelAccess> ClientTravelAccesses => _clientTravelAccesses;
+
+    private readonly List<ClientTravelAccess> _clientTravelAccesses = [];
 
     private TravelPackage()
     {
@@ -166,6 +170,12 @@ public sealed class TravelPackage : BaseEntity
     public void Cancel()
     {
         Status = PackageStatus.Cancelled;
+        MarkAsUpdated();
+    }
+
+    public void SetClientAccessExpiresAt(DateTimeOffset? expiresAt)
+    {
+        ClientAccessExpiresAt = expiresAt;
         MarkAsUpdated();
     }
 }

@@ -43,36 +43,42 @@ interface NavigationItem {
 }
 
 const navigation: NavigationItem[] = [
-  { label: 'Dashboard', to: '/', icon: LayoutDashboard },
-  { label: 'Clientes', to: '/customers', icon: Users },
-  { label: 'Pacotes', to: '/packages', icon: Package },
-  { label: 'Modelos de Passeio', to: '/tour-templates', icon: Copy },
+  { label: 'Dashboard', to: '/admin', icon: LayoutDashboard },
+  { label: 'Clientes', to: '/admin/customers', icon: Users },
+  { label: 'Pacotes', to: '/admin/packages', icon: Package },
+  { label: 'Modelos de Passeio', to: '/admin/tour-templates', icon: Copy },
 ];
 
 const currentYear = new Date().getFullYear();
 
 function getPageTitle(pathname: string): string {
-  if (pathname === '/') {
+  const path = pathname.replace(/^\/admin/, '') || '/';
+
+  if (path === '/') {
     return 'Dashboard';
   }
 
-  if (pathname === '/customers') {
+  if (path === '/customers') {
     return 'Clientes';
   }
 
-  if (pathname === '/packages') {
+  if (path === '/packages') {
     return 'Pacotes';
   }
 
-  if (pathname === '/packages/new') {
+  if (path === '/packages/new') {
     return 'Novo pacote';
   }
 
-  if (pathname.startsWith('/packages/') && pathname.endsWith('/edit')) {
+  if (path.startsWith('/packages/') && path.endsWith('/edit')) {
     return 'Editar pacote';
   }
 
-  if (pathname === '/tour-templates') {
+  if (path.startsWith('/packages/') && path.endsWith('/access')) {
+    return 'Acesso do Cliente';
+  }
+
+  if (path === '/tour-templates') {
     return 'Modelos de Passeio';
   }
 
@@ -111,7 +117,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/'}
+            end={item.to === '/admin'}
             onClick={onNavigate}
             style={{ textDecoration: 'none' }}
           >
@@ -242,7 +248,7 @@ export default function AdminLayout() {
 
   function handleLogout() {
     logout();
-    navigate('/login', { replace: true });
+    navigate('/admin/login', { replace: true });
   }
 
   return (

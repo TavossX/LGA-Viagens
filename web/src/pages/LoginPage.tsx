@@ -119,7 +119,7 @@ export default function LoginPage() {
   const clearError = useAuthStore((state) => state.clearError);
   const redirectParam = searchParams.get('redirect');
   const redirectTo =
-    redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/';
+    redirectParam?.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/admin';
   const isLoading = status === 'loading';
 
   if (status === 'authenticated') {

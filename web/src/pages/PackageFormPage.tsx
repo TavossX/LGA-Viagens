@@ -27,7 +27,15 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import {
+  type Control,
+  Controller,
+  type FieldErrors,
+  useController,
+  useFieldArray,
+  useForm,
+  useWatch,
+} from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { loadCityOptions, loadCountryOptions } from '../api/ibge';
@@ -41,6 +49,7 @@ import Autocomplete from '../components/Autocomplete';
 import CoverImageField from '../components/CoverImageField';
 import CurrencyInput from '../components/CurrencyInput';
 import PageHeader from '../components/PageHeader';
+import VoucherPdfField from '../components/VoucherPdfField';
 import { ItemType } from '../types/enums';
 import { getApiErrorMessage } from '../utils/apiError';
 
@@ -81,6 +90,8 @@ const packageItemSchema = z.object({
   isIncluded: z.boolean(),
   isVisibleToClient: z.boolean(),
   detailsJson: z.string().optional(),
+  voucherStorageKey: z.string().optional(),
+  voucherFileName: z.string().optional(),
 });
 
 const travelPackageSchema = z.object({
@@ -170,6 +181,60 @@ function toIsoString(value?: string): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
+function collectErrorMessages(errors: FieldErrors<TravelPackageFormValues>): string[] {
+  const messages: string[] = [];
+
+  function walk(node: unknown) {
+    if (!node || typeof node !== 'object') {
+      return;
+    }
+
+    const record = node as Record<string, unknown>;
+
+    if (typeof record.message === 'string' && record.message) {
+      messages.push(record.message);
+    }
+
+    for (const key of Object.keys(record)) {
+      if (key !== 'message' && key !== 'type' && key !== 'ref') {
+        walk(record[key]);
+      }
+    }
+  }
+
+  walk(errors);
+
+  return [...new Set(messages)];
+}
+
+function ItemVoucherField({
+  control,
+  index,
+}: {
+  control: Control<TravelPackageFormValues>;
+  index: number;
+}) {
+  const storageKey = useController({
+    control,
+    name: `items.${index}.voucherStorageKey`,
+  });
+  const fileName = useController({
+    control,
+    name: `items.${index}.voucherFileName`,
+  });
+
+  return (
+    <VoucherPdfField
+      storageKey={storageKey.field.value ?? ''}
+      fileName={fileName.field.value ?? ''}
+      onChange={(key, name) => {
+        storageKey.field.onChange(key);
+        fileName.field.onChange(name);
+      }}
+    />
+  );
+}
+
 export default function PackageFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -242,11 +307,15 @@ export default function PackageFormPage() {
             startAt: toDateTimeLocal(item.startAt),
             endAt: toDateTimeLocal(item.endAt),
             location: item.location ?? '',
+            confirmationCode: item.confirmationCode ?? '',
             sortOrder: item.sortOrder,
             price: item.price ?? undefined,
             currency: item.currency ?? '',
             isIncluded: item.isIncluded,
+            isVisibleToClient: item.isVisibleToClient,
             detailsJson: '',
+            voucherStorageKey: item.voucherStorageKey ?? '',
+            voucherFileName: item.voucherFileName ?? '',
           })),
         });
       })
@@ -307,13 +376,31 @@ export default function PackageFormPage() {
       isIncluded: true,
       isVisibleToClient: false,
       detailsJson: '',
+      voucherStorageKey: '',
+      voucherFileName: '',
     });
+  }
+
+  function handleInvalidValidation(formErrors: FieldErrors<TravelPackageFormValues>) {
+    for (const message of collectErrorMessages(formErrors)) {
+      toast({
+        title: 'Não foi possível salvar',
+        description: message,
+        status: 'error',
+        position: 'top-right',
+        duration: 5000,
+        isClosable: true,
+      });
+    }
   }
 
   async function handleTogglePublish() {
     const nextStatus: PackageStatus = currentStatus === 'Published' ? 'Draft' : 'Published';
     setValue('status', nextStatus, { shouldDirty: true, shouldValidate: true });
-    await handleSubmit((values) => onSubmit({ ...values, status: nextStatus }))();
+    await handleSubmit(
+      (values) => onSubmit({ ...values, status: nextStatus }),
+      handleInvalidValidation,
+    )();
   }
 
   async function onSubmit(values: TravelPackageFormValues) {
@@ -351,6 +438,8 @@ export default function PackageFormPage() {
           isIncluded: item.isIncluded,
           isVisibleToClient: item.isVisibleToClient,
           detailsJson: item.detailsJson?.trim() || undefined,
+          voucherStorageKey: item.voucherStorageKey?.trim() || undefined,
+          voucherFileName: item.voucherFileName?.trim() || undefined,
         })),
       };
 
@@ -373,7 +462,7 @@ export default function PackageFormPage() {
         });
       }
 
-      navigate('/packages');
+      navigate('/admin/packages');
     } catch (requestError) {
       setError(getApiErrorMessage(requestError));
     } finally {
@@ -417,7 +506,7 @@ export default function PackageFormPage() {
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit, handleInvalidValidation)}>
         <Grid templateColumns="repeat(12, 1fr)" gap={6}>
           <GridItem colSpan={{ base: 12, lg: 8 }}>
             <Stack spacing={6}>
@@ -917,6 +1006,10 @@ export default function PackageFormPage() {
                                   </FormControl>
                                 </GridItem>
 
+                                <GridItem colSpan={12}>
+                                  <ItemVoucherField control={control} index={index} />
+                                </GridItem>
+
                                 <GridItem colSpan={{ base: 12, md: 6 }}>
                                   <FormControl>
                                     <FormLabel>Início</FormLabel>
@@ -1002,7 +1095,7 @@ export default function PackageFormPage() {
                     variant="ghost"
                     color="neutral.600"
                     width="full"
-                    onClick={() => navigate('/packages')}
+                    onClick={() => navigate('/admin/packages')}
                   >
                     Cancelar
                   </Button>

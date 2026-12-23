@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TravelAgency.Application.Common.Security;
 using TravelAgency.Application.Features.Auth;
+using TravelAgency.Application.Features.ClientAccess;
 using TravelAgency.Application.Features.Customer;
 using TravelAgency.Application.Features.Customers;
 using TravelAgency.Application.Features.Notifications;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerCommandService, CustomerCommandService>();
         services.AddScoped<ITravelPackageService, TravelPackageService>();
         services.AddScoped<ITravelPackageCommandService, TravelPackageCommandService>();
+        services.AddScoped<IClientTravelAccessService, ClientTravelAccessService>();
         services.AddScoped<ICustomerReservationService, CustomerReservationService>();
         services.AddScoped<ICustomerAccountService, CustomerAccountService>();
         services.AddScoped<ITourTemplateService, TourTemplateService>();

@@ -223,6 +223,91 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.ToTable("audit_logs", (string)null);
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.ClientTravelAccess", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("granted_at");
+
+                    b.Property<Guid>("GrantedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("granted_by_user_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<Guid?>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<long>("RowVersion")
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TravelPackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("travel_package_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_client_travel_accesses");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_client_travel_accesses_customer");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_client_travel_accesses_expires_at");
+
+                    b.HasIndex("GrantedByUserId")
+                        .HasDatabaseName("ix_client_travel_accesses_granted_by_user_id");
+
+                    b.HasIndex("ReservationId")
+                        .HasDatabaseName("ix_client_travel_accesses_reservation_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_client_travel_accesses_status");
+
+                    b.HasIndex("TravelPackageId")
+                        .HasDatabaseName("ix_client_travel_accesses_package");
+
+                    b.HasIndex("CustomerId", "TravelPackageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_client_travel_accesses_customer_package");
+
+                    b.ToTable("client_travel_accesses", (string)null);
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1367,6 +1452,10 @@ namespace TravelAgency.Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("capacity");
 
+                    b.Property<DateTimeOffset?>("ClientAccessExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("client_access_expires_at");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1866,6 +1955,44 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.ClientTravelAccess", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Customer", "Customer")
+                        .WithMany("ClientTravelAccesses")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_client_travel_accesses_customers_customer_id");
+
+                    b.HasOne("TravelAgency.Domain.Entities.User", "GrantedByUser")
+                        .WithMany("GrantedClientTravelAccesses")
+                        .HasForeignKey("GrantedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_client_travel_accesses_users_granted_by_user_id");
+
+                    b.HasOne("TravelAgency.Domain.Entities.Reservation", "Reservation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_client_travel_accesses_reservations_reservation_id");
+
+                    b.HasOne("TravelAgency.Domain.Entities.TravelPackage", "TravelPackage")
+                        .WithMany("ClientTravelAccesses")
+                        .HasForeignKey("TravelPackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_client_travel_accesses_travel_packages_travel_package_id");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("GrantedByUser");
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("TravelPackage");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.CustomerAccount", b =>
                 {
                     b.HasOne("TravelAgency.Domain.Entities.Customer", "Customer")
@@ -2084,6 +2211,8 @@ namespace TravelAgency.Infrastructure.Migrations
 
                     b.Navigation("Addresses");
 
+                    b.Navigation("ClientTravelAccesses");
+
                     b.Navigation("Reservations");
                 });
 
@@ -2135,6 +2264,8 @@ namespace TravelAgency.Infrastructure.Migrations
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.TravelPackage", b =>
                 {
+                    b.Navigation("ClientTravelAccesses");
+
                     b.Navigation("Items");
 
                     b.Navigation("Reservations");
@@ -2145,6 +2276,8 @@ namespace TravelAgency.Infrastructure.Migrations
                     b.Navigation("AuditLogs");
 
                     b.Navigation("CreatedReservations");
+
+                    b.Navigation("GrantedClientTravelAccesses");
 
                     b.Navigation("RefreshTokens");
                 });
