@@ -4,10 +4,16 @@ class AppConfig {
   const AppConfig._();
 
   static const String _definedBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String _productionBaseUrl =
+      'https://lga-api-310381028958.southamerica-east1.run.app';
 
   static String get apiBaseUrl {
     if (_definedBaseUrl.isNotEmpty) {
       return _definedBaseUrl;
+    }
+
+    if (kReleaseMode) {
+      return _productionBaseUrl;
     }
 
     if (kIsWeb) {
